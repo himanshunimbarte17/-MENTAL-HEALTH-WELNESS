@@ -1,0 +1,105 @@
+/* Near-black theme with emerald glow. Remove its <link> in index.html to restore the light theme. */
+:root {
+  color-scheme: dark;
+  --ink: #f4faf8;
+  --muted: #8a9a95;
+  --line: rgba(143, 240, 214, 0.16);
+  --bg: #030706;
+  --teal: #3fd6b0;
+  --teal-bright: #8ff0d6;
+  --teal-light: rgba(31, 168, 136, 0.18);
+  --indigo: #14846c;
+  --indigo-light: rgba(31, 168, 136, 0.16);
+  --mint: rgba(31, 168, 136, 0.09);
+  --rose: #ff8da3;
+  --rose-bg: rgba(255, 90, 120, 0.12);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  --surface: #0a1210;
+  --soft: rgba(255, 255, 255, 0.04);
+  --text: #cfdcd8;
+  --button: linear-gradient(180deg, #3fd6b0, #14846c);
+}
+
+body {
+  background:
+    radial-gradient(60% 480px at 50% 0, rgba(31, 168, 136, 0.35), transparent 100%),
+    radial-gradient(40% 500px at 100% 55%, rgba(31, 168, 136, 0.12), transparent 100%),
+    var(--bg);
+}
+
+.topbar { background: rgba(10, 1, 24, 0.75); }
+.nav-tabs, .tabs { background: var(--soft); border: 1px solid var(--line); }
+.nav-tab.active, .tab.active { background: rgba(31, 168, 136, 0.35); color: #fff; }
+
+.panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  border-color: var(--line);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(143, 240, 214, 0.18);
+}
+h1, h2, h3 { background: linear-gradient(180deg, #fff 25%, rgba(255, 255, 255, 0.7)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+.dropzone, .mood-pill, textarea, .notice, .history-list li, .health-card, .helpline-card, .train-callout, .chip-btn, .modal-close, .support-btn.small {
+  background-color: var(--soft);
+  border-color: var(--line);
+  color: var(--text);
+}
+.dropzone.dragover { background: var(--teal-light); border-color: var(--indigo); }
+.mood-pill.active, .chip-btn.selected { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.model-row select, .chat-form input { background: var(--surface); border-color: var(--line); color: var(--text); }
+.meter, .score-track { background: rgba(255, 255, 255, 0.08); }
+.activity-card { background: var(--soft); border-color: var(--line); }
+.suggestion-box ul, .feedback-bar { color: var(--text); border-color: var(--line); }
+.train-callout pre { background: #010302; color: var(--text); }
+.crisis-alert { color: #ffd5dd; border-color: rgba(255, 141, 163, 0.4); }
+.support-btn:hover { background: rgba(255, 90, 120, 0.22); }
+.disclaimer { color: var(--muted); }
+
+.primary-button, .chat-toggle, .chat-form button { background: var(--button); color: #fff; box-shadow: 0 6px 24px rgba(31, 168, 136, 0.45); }
+.secondary-button { background: var(--soft); border: 1px solid var(--line); color: var(--text); }
+
+.modal-backdrop { background: rgba(1, 3, 2, 0.75); }
+.modal-card, .chat-panel { background: var(--surface); border: 1px solid var(--line); }
+.chat-head { background: var(--button); }
+
+.face-orbit { border-color: rgba(143, 240, 214, 0.2); box-shadow: 0 0 50px rgba(31, 168, 136, 0.45); }
+.disclaimer .text-button { display: inline; margin: 0; padding: 0; font: inherit; font-weight: 700; color: var(--teal-bright); }
+
+.chat-toggle { width: 84px; height: 84px; padding: 0; background: none; box-shadow: none; }
+.chat-toggle img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(31, 168, 136, 0.75)); transition: transform 0.2s; }
+.chat-toggle:hover img { transform: scale(1.1); }
+.chat-panel { bottom: 112px; width: min(460px, calc(100vw - 40px)); height: min(620px, calc(100vh - 140px)); }
+.chat-msg { font-size: 15px; }
+.chat-panel.big { width: min(760px, calc(100vw - 40px)); height: calc(100vh - 140px); }
+
+.logout-form { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; color: var(--text); }
+.logout-form button { padding: 8px 14px; cursor: pointer; }
+
+/* Pill buttons and flat dark cards */
+.topbar { background: rgba(3, 7, 6, 0.82); }
+.panel { background: radial-gradient(120% 70% at 50% 0, rgba(31, 168, 136, 0.13), transparent 70%), #080e0c; border-color: rgba(255, 255, 255, 0.08); }
+.primary-button, .chat-form button { background: linear-gradient(180deg, #12392f, #0b241e); border: 1px solid rgba(143, 240, 214, 0.45); border-radius: 999px; box-shadow: 0 0 22px rgba(31, 168, 136, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.secondary-button, .nav-tabs, .tabs, .nav-tab, .tab { border-radius: 999px; }
+.nav-tab.active, .tab.active { background: #fff; color: #04100c; }
+.chat-head { background: linear-gradient(180deg, #12392f, #0b241e); }
+.chat-msg.user { background: #14846c; }
+
+/* Meditation */
+.med-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 20px; }
+.med-card { border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 18px; background: rgba(255, 255, 255, 0.03); display: flex; flex-direction: column; }
+.med-card h3 small { opacity: 0.6; font-weight: 400; margin-left: 6px; }
+.med-card p { flex: 1; }
+.med-video { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #04120f; display: grid; place-items: center; }
+.med-video iframe { width: 100%; height: 100%; border: 0; }
+.med-play { cursor: pointer; border: 0; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 600; background: #34d399; color: #04120f; }
+.med-play.hidden { display: none; }
+.med-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.med-size { cursor: pointer; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.85rem; background: transparent; color: inherit; }
+.med-card.big { grid-column: 1 / -1; order: -1; }
+.med-card.big .med-video { aspect-ratio: auto; height: min(75vh, 640px); }
+
+/* Looping video behind the page, darkened so text stays readable */
+html { background: #030706; }
+body { background: transparent; }
+.bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; pointer-events: none; filter: brightness(0.55) saturate(0.85); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 55% at 50% 0, rgba(31, 168, 136, 0.28), transparent 100%), rgba(3, 7, 6, 0.4); }
+@media (prefers-reduced-motion: reduce) { .bg-video { display: none; } }

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — MindCare AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop playsinline aria-hidden="true">
+    <source src="{{ url_for('static', filename='video/background.mp4') }}" type="video/mp4">
+  </video>
+  <main>
+    <section class="hero">
+      <div class="brand">✦ MindCare AI</div>
+      <p class="eyebrow">EMPOWERING MENTAL HEALTH USING AI</p>
+      <h1>A calm space to check in with yourself, anytime.</h1>
+    </section>
+
+    <section class="card">
+      {% if step == "otp" %}
+        <h2>Enter OTP</h2>
+        {% if default_otp %}
+        <p class="lead">We could not send the email to <strong>{{ email }}</strong></p>
+        {% else %}
+        <p class="lead">We sent a 6-digit code to <strong>{{ email }}</strong></p>
+        {% endif %}
+      {% else %}
+        <h2>Sign in</h2>
+        <p class="lead">Good to see you.</p>
+      {% endif %}
+
+      {% if error %}<p class="message error" role="alert">{{ error }}</p>{% endif %}
+      {% if info %}<p class="message">{{ info }}</p>{% endif %}
+
+      {% if step == "otp" %}
+        <form method="post" action="{{ url_for('verify') }}">
+          <label for="otp">One-time code{% if default_otp %} ({{ default_otp }}){% endif %}</label>
+          <input id="otp" name="otp" class="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required autofocus>
+          <button type="submit">Verify →</button>
+        </form>
+        <form method="post" action="{{ url_for('resend') }}">
+          <button type="submit" class="link">Resend code</button>
+        </form>
+        <p class="foot"><a href="{{ url_for('login') }}">Use a different email</a></p>
+      {% else %}
+        <form method="post" action="{{ url_for('login') }}">
+          <label for="username">Username</label>
+          <input id="username" name="username" value="{{ username or '' }}" placeholder="Enter your username" maxlength="50" required>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" value="{{ email or '' }}" placeholder="Enter your email" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="At least 6 characters" minlength="6" required>
+          <button type="submit">Enter →</button>
+        </form>
+        <p class="foot">New here? Your account is created after you verify the code. We save which sections you use, with your username and email.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    // Stop double clicks from sending twice.
+    document.querySelectorAll("form").forEach((form) => form.addEventListener("submit", () => {
+      const button = form.querySelector("button");
+      button.disabled = true;
+      button.textContent = "Please wait…";
+    }));
+  </script>
+</body>
+</html>

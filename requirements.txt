@@ -1,0 +1,10 @@
+Flask==3.0.3
+google-genai
+python-dotenv
+tensorflow==2.15.1; python_version < "3.12"
+numpy<2
+opencv-python-headless==4.10.0.84
+onnxruntime>=1.17.0
+Pillow==10.4.0
+scikit-learn==1.5.1
+gunicorn==22.0.0

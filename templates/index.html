@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCare AI — Empowering Mental Health Using AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop playsinline aria-hidden="true">
+    <source src="{{ url_for('static', filename='video/background.mp4') }}" type="video/mp4">
+  </video>
+  <header class="topbar">
+    <a class="brand" href="#expression" data-nav="expression">
+      <span class="brand-icon" aria-hidden="true">✦</span>
+      <span class="brand-text">
+        <strong>MindCare <span>AI</span></strong>
+        <small>Empowering Mental Health Using AI</small>
+      </span>
+    </a>
+
+    <nav class="nav-tabs" aria-label="Main workspace">
+      <button class="nav-tab active" data-section="expression">Expression AI</button>
+      <button class="nav-tab" data-section="checkin">Mood Check-in</button>
+      <button class="nav-tab" data-section="meditation">Meditation</button>
+      <button class="nav-tab" data-section="models">Models &amp; Privacy</button>
+    </nav>
+
+    <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+      <span>{{ session.get('user') }}</span>
+      <button type="submit" class="secondary-button">Log out</button>
+    </form>
+
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <h1>MINDCARE <em>EMPOWERING MENTAL HEALTH USING AI</em></h1>
+    </section>
+
+    <!-- SECTION 1: EXPRESSION AI -->
+    <section id="section-expression" class="app-section active">
+      <div class="workspace">
+        <div class="panel input-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">STEP 01 · EXPRESSION CHECK-IN</div>
+              <h2>Choose an image or camera</h2>
+            </div>
+            <span class="step-icon">01</span>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" id="uploadTab" type="button">Upload photo</button>
+            <button class="tab" id="cameraTab" type="button">Use camera</button>
+          </div>
+
+          <div id="uploadArea">
+            <label class="dropzone" id="dropzone" for="imageInput">
+              <div class="upload-icon">↑</div>
+              <strong>Drop a photo here or browse</strong>
+              <span>JPG, PNG or WEBP · up to 8 MB · uploads are saved</span>
+            </label>
+            <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+            <div id="previewWrap" class="preview-wrap hidden">
+              <div class="preview-stage">
+                <img id="preview" alt="Selected photo preview">
+                <div id="faceBox" class="face-box hidden" aria-hidden="true"><span>Face</span></div>
+              </div>
+              <button id="removeImage" class="text-button" type="button">Remove photo</button>
+            </div>
+          </div>
+
+          <div id="cameraArea" class="hidden">
+            <div class="video-stage">
+              <video id="video" autoplay playsinline></video>
+            </div>
+            <canvas id="canvas" class="hidden"></canvas>
+            <div class="camera-actions">
+              <button id="startCamera" class="secondary-button" type="button">Start camera</button>
+              <button id="capture" class="primary-button" type="button" disabled>Capture &amp; analyze</button>
+            </div>
+            <p class="hint">Requires your explicit browser permission. Only the single captured frame is sent for immediate inference and never saved.</p>
+          </div>
+
+          <div id="scanWrap" class="scan-wrap hidden">
+            <div id="scanStage" class="scan-stage">
+              <canvas id="scanCanvas" aria-label="Scanned face with landmarks"></canvas>
+              <div class="scan-line" aria-hidden="true"></div>
+              <div id="scanEmotions" class="scan-info top-left hidden"></div>
+              <div id="scanGaze" class="scan-info top-right hidden"></div>
+              <div id="scanPose" class="scan-info bottom-left hidden"></div>
+              <div id="scanGeometry" class="scan-info bottom-right hidden"></div>
+            </div>
+          </div>
+
+          <div class="model-row">
+            <div>
+              <label for="modelSelect">Inference Engine</label>
+              <span class="model-badge" id="modelStatusBadge">Checking models…</span>
+            </div>
+            <select id="modelSelect">
+              <option value="auto">Auto (Best Available)</option>
+              <option value="hsemotion">HSEmotion Deep AI (10 Categories)</option>
+              <option value="opencv">OpenCV Feature Analyzer (Fallback)</option>
+              <option value="cnn">Custom CNN · 48 × 48</option>
+              <option value="mobilenetv2">MobileNetV2 · 96 × 96</option>
+            </select>
+          </div>
+
+          <button id="analyze" class="primary-button full" type="button">Analyze expression <span>→</span></button>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">STEP 02 · REFLECTION &amp; CARE</div>
+              <h2>Your expression insight</h2>
+            </div>
+            <span class="step-icon">02</span>
+          </div>
+
+          <div id="emptyState" class="empty-state">
+            <div class="face-orbit" aria-hidden="true">☺</div>
+            <h3>Ready when you are</h3>
+            <p>Upload a clear front-facing photo or capture a live frame to receive an expression breakdown and supportive activity ideas.</p>
+          </div>
+
+          <div id="result" class="hidden">
+            <div class="result-top-row">
+              <div>
+                <div class="result-label">ESTIMATED EXPRESSION</div>
+                <div class="expression-line">
+                  <span id="expressionEmoji">🙂</span>
+                  <strong id="expression">—</strong>
+                </div>
+              </div>
+              <span id="usedModelTag" class="used-model-tag">—</span>
+            </div>
+
+            <div class="confidence-row">
+              <span>Model confidence</span>
+              <strong id="confidence">—</strong>
+            </div>
+            <div class="meter"><div id="confidenceBar"></div></div>
+
+            <div id="notice" class="notice"></div>
+
+            <div class="suggestion-box">
+              <div class="eyebrow">SUPPORTIVE NEXT STEPS · SUGGESTION TO BE HAPPY</div>
+              <h3 id="suggestionTitle"></h3>
+              <ul id="suggestions"></ul>
+              <div id="activityGrid" class="activity-grid"></div>
+              <div class="feedback-bar">
+                <span>Were these suggestions helpful?</span>
+                <div class="feedback-btns">
+                  <button type="button" class="chip-btn" data-feedback="helpful">Yes, helpful</button>
+                  <button type="button" class="chip-btn" data-feedback="neutral">Not right now</button>
+                </div>
+                <small id="feedbackAck" class="feedback-ack"></small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SELF-CONFIRMED MOOD CHECK-IN -->
+    <section id="section-checkin" class="app-section hidden">
+      <div class="workspace">
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">USER-CONFIRMED CHECK-IN</div>
+              <h2>How are you actually feeling?</h2>
+            </div>
+            <span class="step-icon">♥</span>
+          </div>
+
+          <p class="panel-intro">Facial appearance never tells the whole story. Choose the emotion that best matches your own experience right now.</p>
+
+          <div class="mood-grid" id="moodGrid" role="group" aria-label="Select your mood">
+            <button type="button" class="mood-pill active" data-mood="calm">🌿 Calm</button>
+            <button type="button" class="mood-pill" data-mood="happy">☀️ Happy</button>
+            <button type="button" class="mood-pill" data-mood="grateful">✨ Grateful</button>
+            <button type="button" class="mood-pill" data-mood="tired">🌙 Tired</button>
+            <button type="button" class="mood-pill" data-mood="stressed">⚡ Stressed</button>
+            <button type="button" class="mood-pill" data-mood="anxious">🌊 Anxious</button>
+            <button type="button" class="mood-pill" data-mood="sad">🌧️ Sad</button>
+            <button type="button" class="mood-pill" data-mood="overwhelmed">🌀 Overwhelmed</button>
+          </div>
+
+          <div class="energy-wrap">
+            <div class="energy-head">
+              <label for="energyRange">Current energy level</label>
+              <strong id="energyLabel">3 / 5 · Balanced</strong>
+            </div>
+            <input id="energyRange" type="range" min="1" max="5" value="3">
+          </div>
+
+          <label class="note-label" for="reflectionNote">Optional reflection note (never sent to third parties)</label>
+          <textarea id="reflectionNote" rows="4" maxlength="1000" placeholder="What is on your mind today? (e.g., exam pressure, poor sleep, grateful for a friend...)"></textarea>
+
+          <div class="consent-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="saveHistoryToggle">
+              <span>Optionally keep my self-confirmed check-ins locally in this browser only</span>
+            </label>
+            <button type="button" id="clearHistoryBtn" class="text-button inline-clear">Clear local log</button>
+          </div>
+
+          <button id="submitCheckin" class="primary-button full" type="button">Get personalized wellness plan <span>→</span></button>
+          <div id="checkinStatus" class="status" role="status"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">TAILORED CARE PLAN</div>
+              <h2>Your wellness companion</h2>
+            </div>
+            <span class="step-icon">✦</span>
+          </div>
+
+          <div id="checkinEmpty" class="empty-state">
+            <div class="face-orbit" aria-hidden="true">🌿</div>
+            <h3>Check in with yourself</h3>
+            <p>Select your mood, set your energy level, and optionally share a brief thought to receive categorized mindfulness, movement, music, and connection ideas.</p>
+          </div>
+
+          <div id="checkinResult" class="hidden">
+            <div id="crisisAlert" class="crisis-alert hidden">
+              <strong>You matter &amp; support is available right now</strong>
+              <p id="crisisText"></p>
+              <button type="button" class="support-btn small" id="crisisOpenModal">View confidential helplines</button>
+            </div>
+
+            <div class="checkin-summary">
+              <h3 id="checkinTitle">—</h3>
+              <p id="checkinReflection"></p>
+              <div id="checkinEnergyTip" class="notice"></div>
+              <ul id="checkinThemes" class="theme-list"></ul>
+            </div>
+
+            <div id="checkinActivities" class="activity-grid"></div>
+            <button type="button" id="downloadPlan" class="primary-button full">Download my plan <span>↓</span></button>
+          </div>
+
+          <div id="historyBox" class="history-box hidden">
+            <div class="scores-heading">RECENT LOCAL CHECK-INS (BROWSER ONLY)</div>
+            <ul id="historyList" class="history-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MODELS & PRIVACY -->
+    <section id="section-meditation" class="app-section hidden">
+      <h2>Meditation</h2>
+      <p>Pick an exercise, press play and follow along. Start with breathing, then laughing. Videos are from YouTube.</p>
+      <div class="med-grid">
+        <article class="med-card">
+          <div class="med-head">
+            <h3>1. Breathing <small>short video</small></h3>
+            <button type="button" class="med-size" aria-pressed="false" title="Make video big or small">&#x26F6; Big</button>
+          </div>
+          <p>Inhale 4 seconds, hold 4, exhale 4, hold 4. Follow the video.</p>
+          <div class="med-video">
+            <button type="button" class="med-play" data-video="8RCkAPQA3gs" data-title="1. Breathing">&#9654; Start exercise</button>
+          </div>
+        </article>
+        <article class="med-card">
+          <div class="med-head">
+            <h3>2. Laughing <small>about 10 min</small></h3>
+            <button type="button" class="med-size" aria-pressed="false" title="Make video big or small">&#x26F6; Big</button>
+          </div>
+          <p>Laugh along with the instructor. It is fine if it feels silly at first.</p>
+          <div class="med-video">
+            <button type="button" class="med-play" data-video="wiqQDrhB5Qg" data-title="2. Laughing">&#9654; Start exercise</button>
+          </div>
+        </article>
+        <article class="med-card">
+          <div class="med-head">
+            <h3>3. Neck &amp; shoulder relax <small>5 min</small></h3>
+            <button type="button" class="med-size" aria-pressed="false" title="Make video big or small">&#x26F6; Big</button>
+          </div>
+          <p>Move slowly and stop if anything hurts.</p>
+          <div class="med-video">
+            <button type="button" class="med-play" data-video="xnyI1KRzhQM" data-title="3. Neck &amp; shoulder relax">&#9654; Start exercise</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="section-models" class="app-section hidden">
+      <div class="workspace">
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">SYSTEM STATUS &amp; ARCHITECTURE</div>
+              <h2>AI models powering MindCare</h2>
+            </div>
+            <span class="step-icon">AI</span>
+          </div>
+
+          <div id="healthStatusGrid" class="health-grid">
+            <div class="health-card"><span>Loading live model status…</span></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="model-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Input</th>
+                  <th>How it works</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>HSEmotion Deep AI</strong></td>
+                  <td>224×224 RGB</td>
+                  <td>Pre-trained AffectNet EfficientNet-B0 ONNX model + eye/brow cues across 10 categories.</td>
+                </tr>
+                <tr>
+                  <td><strong>OpenCV Analyzer</strong></td>
+                  <td>160×160 Gray</td>
+                  <td>Zero-dependency Haar cascade face, eye &amp; smile cue fallback.</td>
+                </tr>
+                <tr>
+                  <td><strong>Custom CNN</strong></td>
+                  <td>48×48 RGB</td>
+                  <td>3-block Conv2D + BatchNorm + Dropout classifier trained via <code>train.py</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>MobileNetV2</strong></td>
+                  <td>96×96 RGB</td>
+                  <td>ImageNet transfer-learning backbone with custom classification head.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="evalContainer" class="eval-box hidden">
+            <div class="scores-heading">SAVED VALIDATION METRICS</div>
+            <div id="evalDetails"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">ETHICS, LIMITATIONS &amp; PRIVACY</div>
+              <h2>Responsible mental-health AI</h2>
+            </div>
+            <span class="step-icon">⚖</span>
+          </div>
+
+          <ul class="ethics-list">
+            <li><strong>Photo storage:</strong> Uploaded photos are saved in a folder on the server. Camera frames are analyzed and discarded immediately. No database stores your journal text.</li>
+            <li><strong>Facial expressions ≠ inner emotions:</strong> Expression classifiers can misread lighting, camera angles, glasses, cultural expression norms, and neurodiversity.</li>
+            <li><strong>Human agency first:</strong> MindCare separates facial-expression estimation from your self-confirmed Mood Check-in so your own voice always leads.</li>
+            <li><strong>Not clinical care:</strong> MindCare is an educational wellness companion and does not diagnose, treat, or replace licensed mental-health professionals.</li>
+          </ul>
+
+          <div class="train-callout">
+            <div class="eyebrow">TRAIN CUSTOM KERAS MODELS (OPTIONAL)</div>
+            <p>To upgrade from the built-in OpenCV baseline to FER2013 deep-learning weights, place FER2013 inside <code>data/fer2013/</code> and run:</p>
+            <pre><code>python train.py --data data/fer2013 --model both --epochs 25</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      MindCare AI is an educational &amp; supportive mental-wellness companion. AI facial-expression estimates are uncertain and cannot diagnose any condition or replace professional care. If you are in immediate distress, see our <button type="button" class="text-button" id="openSupport">support helplines</button> for free, confidential resources.
+    </p>
+  </main>
+
+  <!-- CRISIS & SUPPORT MODAL -->
+  <div id="supportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="supportModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">FREE &amp; CONFIDENTIAL SUPPORT</div>
+          <h2 id="supportModalTitle">You do not have to go through this alone</h2>
+        </div>
+        <button type="button" id="closeSupport" class="modal-close" aria-label="Close support dialog">✕</button>
+      </div>
+      <p class="modal-lead">If you or someone you know is feeling overwhelmed, hopeless, or unsafe, reaching out to a trained human supporter can help right now:</p>
+      <div class="helpline-grid">
+        <div class="helpline-card">
+          <strong>India · Tele-MANAS</strong>
+          <p>24/7 free national mental health helpline: <b>14416</b> or <b>1-800-891-4416</b></p>
+        </div>
+        <div class="helpline-card">
+          <strong>India · Kiran / Vandrevala</strong>
+          <p>Mental health support: <b>1800-599-0019</b> (Kiran) · <b>+91 9999 666 555</b></p>
+        </div>
+        <div class="helpline-card">
+          <strong>USA &amp; Canada · 988 Lifeline</strong>
+          <p>Call or text <b>988</b> (24/7 free &amp; confidential) or text <b>HOME</b> to <b>741741</b></p>
+        </div>
+        <div class="helpline-card">
+          <strong>UK &amp; International</strong>
+          <p>UK NHS <b>111</b> · Samaritans <b>116 123</b> · Global directory: <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">findahelpline.com</a></p>
+        </div>
+      </div>
+      <p class="modal-foot">If there is immediate physical danger, please contact your local emergency services right away.</p>
+    </div>
+  </div>
+
+  <!-- CHATBOT -->
+  <div id="chatPanel" class="chat-panel hidden" role="dialog" aria-label="MindCare chat assistant">
+    <div class="chat-head">
+      <strong>MindCare Assistant</strong>
+      <span>
+        <button type="button" id="chatResize" aria-label="Make chat bigger" title="Make chat bigger">⛶</button>
+        <button type="button" id="chatClose" aria-label="Close chat">✕</button>
+      </span>
+    </div>
+    <div id="chatMessages" class="chat-messages" aria-live="polite">
+      <div class="chat-msg bot">How can I help you today?</div>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" maxlength="500" placeholder="Type your question..." autocomplete="off" aria-label="Your question">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+  <button type="button" id="chatToggle" class="chat-toggle" aria-label="Open chat"><img src="{{ url_for('static', filename='img/chatbot.png') }}" alt=""></button>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/scan.js') }}"></script>
+</body>
+</html>

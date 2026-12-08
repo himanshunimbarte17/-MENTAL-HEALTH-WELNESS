@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mindcare-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 1 --threads 4 --timeout 120 app:app
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.14

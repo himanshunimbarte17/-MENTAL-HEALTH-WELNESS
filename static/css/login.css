@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #04152e; color: #fff; font-family: Outfit, Inter, system-ui, "Segoe UI", sans-serif; }
+main { position: relative; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 40px; padding: 40px 8vw; }
+.hero { flex: 1 1 320px; max-width: 560px; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6); }
+.brand { font-size: 20px; font-weight: 700; margin-bottom: 30px; }
+.eyebrow { font-size: 13px; letter-spacing: 1.5px; }
+h1 { font-size: clamp(32px, 4vw, 54px); line-height: 1.1; margin: 8px 0; }
+.card { flex: 0 1 400px; padding: 32px; border-radius: 22px; background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); }
+h2 { margin: 0; font-size: 28px; }
+.lead { margin: 8px 0 18px; overflow-wrap: anywhere; }
+label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; }
+input { width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.14); color: #fff; font: inherit; }
+input::placeholder { color: rgba(255, 255, 255, 0.65); }
+input:focus { outline: 2px solid #fff; }
+input.otp { text-align: center; font-size: 26px; letter-spacing: 12px; }
+button { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 10px; background: #fff; color: #10152b; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: 0.7; }
+button.link { margin-top: 12px; background: none; color: #fff; text-decoration: underline; }
+.message { padding: 9px 12px; border-radius: 9px; background: rgba(255, 255, 255, 0.2); font-size: 14px; }
+.message.error { background: rgba(120, 0, 20, 0.7); }
+.foot { text-align: center; font-size: 13px; margin: 18px 0 0; }
+.foot a { color: #fff; }
+
+/* Near-black theme with emerald glow */
+body { background: radial-gradient(55% 55% at 78% 8%, rgba(31, 168, 136, 0.38), transparent 70%), radial-gradient(60% 45% at 15% 100%, rgba(31, 168, 136, 0.2), transparent 70%), #030706; background-attachment: fixed; }
+.card { background: radial-gradient(120% 60% at 50% 0, rgba(31, 168, 136, 0.18), transparent 70%), #080e0c; border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 60px rgba(31, 168, 136, 0.18); }
+.eyebrow { color: #8ff0d6; }
+input { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); }
+input:focus { outline: 2px solid #3fd6b0; }
+button { border-radius: 999px; color: #04100c; }
+button.link, .foot a { color: #8ff0d6; }
+
+/* Title and sign-in card side by side in the centre */
+main { justify-content: center; gap: 64px; }
+.hero { flex: 0 1 560px; }
+
+/* Looping video behind the page, darkened so text stays readable */
+html { background: #030706; }
+body { background: transparent; }
+.bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; pointer-events: none; filter: brightness(0.55) saturate(0.85); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 55% at 50% 0, rgba(31, 168, 136, 0.28), transparent 100%), rgba(3, 7, 6, 0.4); }
+@media (prefers-reduced-motion: reduce) { .bg-video { display: none; } }
+

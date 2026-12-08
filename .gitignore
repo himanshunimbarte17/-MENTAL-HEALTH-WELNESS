@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+data/
+models/*.keras
+models/*.h5
+models/*_evaluation.json
+.DS_Store
+uploads/
+users.db
+savedata.csv
